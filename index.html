@@ -83,6 +83,31 @@
 
     .num { font-variant-numeric: tabular-nums; }
 
+    /* Champion Avatar Component */
+    .c-avatar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-2);
+      font-weight: 700;
+      user-select: none;
+    }
+    .c-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.08); /* Trim Riot icon dark outer border */
+    }
+    .c-avatar.xs { width: 18px; height: 18px; border-radius: 4px; font-size: 10px; }
+    .c-avatar.sm { width: 24px; height: 24px; border-radius: 6px; font-size: 11px; }
+    .c-avatar.md { width: 28px; height: 28px; border-radius: 6px; font-size: 12px; }
+    .c-avatar.lg { width: 48px; height: 48px; border-radius: 10px; font-size: 20px; border-width: 1.5px; }
+
     /* Top Navbar */
     .topbar {
       position: sticky;
@@ -302,7 +327,7 @@
       border: 1px solid transparent;
       background: transparent;
       border-radius: var(--radius-sm);
-      padding: 9px 10px;
+      padding: 7px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -392,10 +417,13 @@
       background: var(--surface);
       color: var(--text-2);
       font-size: 12px;
-      padding: 3px 9px;
+      padding: 3px 9px 3px 5px;
       border-radius: 999px;
       cursor: pointer;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .recent-pill:hover { color: var(--text); border-color: var(--border-strong); }
 
@@ -409,6 +437,13 @@
       margin-bottom: 18px;
     }
 
+    .detail-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
     .detail-title-row {
       display: flex;
       align-items: center;
@@ -420,6 +455,7 @@
       font-size: 24px;
       font-weight: 800;
       letter-spacing: -0.02em;
+      line-height: 1.2;
     }
 
     .detail-meta {
@@ -538,11 +574,14 @@
 
     .champ-badge {
       border-radius: var(--radius-sm);
-      padding: 6px 10px;
+      padding: 5px 10px 5px 6px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       transition: transform 0.08s, opacity 0.12s;
     }
     .champ-badge:active { transform: scale(0.97); }
@@ -641,8 +680,32 @@
       margin-bottom: 16px;
     }
 
+    .verdict-vs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .verdict-champ {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .verdict-vs-txt {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-3);
+      letter-spacing: 0.08em;
+    }
+
     .verdict-title {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       margin-bottom: 6px;
     }
@@ -672,7 +735,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 560px;
+      min-width: 580px;
     }
 
     th, td {
@@ -692,6 +755,14 @@
 
     tr:last-child td { border-bottom: none; }
     tbody tr:hover { background: var(--surface-hover); cursor: pointer; }
+
+    .rank-champ-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
 
     .bar-bg {
       width: 100%;
@@ -767,10 +838,10 @@
         grid-template-columns: 1fr;
       }
       .champ-item {
-        padding: 12px 10px;
+        padding: 10px 10px;
       }
       .champ-badge {
-        padding: 7px 11px;
+        padding: 6px 11px 6px 7px;
         font-size: 13px;
       }
     }
@@ -780,7 +851,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-logo">TOP.DB</span>
-      <span class="brand-ver">2026.12 · 66</span>
+      <span class="brand-ver" id="brandVer">2026.12 · 66</span>
     </div>
 
     <nav class="nav-tabs" role="tablist">
@@ -824,12 +895,15 @@
           <div class="recent-bar" id="recentBar" style="display:none;"></div>
 
           <div class="detail-header">
-            <div>
-              <div class="detail-title-row">
-                <h1 class="detail-name" id="detailName">-</h1>
-                <span id="detailTags"></span>
+            <div class="detail-identity">
+              <div id="detailAvatar"></div>
+              <div>
+                <div class="detail-title-row">
+                  <h1 class="detail-name" id="detailName">-</h1>
+                  <span id="detailTags"></span>
+                </div>
+                <div class="detail-meta" id="detailMeta"></div>
               </div>
-              <div class="detail-meta" id="detailMeta"></div>
             </div>
             <button class="fav-btn" id="favBtn">☆ 즐겨찾기</button>
           </div>
@@ -923,7 +997,7 @@
             <thead>
               <tr>
                 <th style="width:56px;">순위</th>
-                <th style="width:130px;">챔피언</th>
+                <th style="width:150px;">챔피언</th>
                 <th style="width:76px;">Hard</th>
                 <th style="width:76px;">Counter</th>
                 <th style="width:76px;">합계</th>
@@ -943,6 +1017,66 @@
     const BLIND_SET = new Set(["사이온", "크산테", "올라프", "레넥톤", "럼블", "아칼리", "제이스"]);
     const NEW_SET = new Set(["애니비아", "칼리스타", "케인", "코르키", "트위스티드 페이트"]);
     const EXCLUDED_SET = new Set(["리븐", "트런들", "퀸", "하이머딩거", "클레드", "탐 켄치"]);
+
+    // Riot Data Dragon dynamic portrait loader
+    let ddragonVersion = '';
+    const ddragonIdMap = new Map();
+    const NAME_ALIAS = {
+      '문도': '문도박사',
+      '트페': '트위스티드페이트',
+      '탐켄치': '탐켄치',
+      '신짜오': '신짜오'
+    };
+
+    function normKey(str) {
+      const clean = str.replace(/\s+/g, '').toLowerCase();
+      return NAME_ALIAS[clean] || clean;
+    }
+
+    function getChampImgUrl(name) {
+      if (!ddragonVersion) return '';
+      const id = ddragonIdMap.get(normKey(name));
+      if (!id) return '';
+      return `https://ddragon.leagueoflegends.com/cdn/${ddragonVersion}/img/champion/${id}.png`;
+    }
+
+    function avatarHtml(name, size = 'sm') {
+      const initial = name ? name.charAt(0) : '?';
+      const url = getChampImgUrl(name);
+      if (!url) {
+        return `<span class="c-avatar ${size}">${initial}</span>`;
+      }
+      return `<span class="c-avatar ${size}"><img src="${url}" alt="${name}" loading="lazy" onerror="this.parentElement.textContent='${initial}'" /></span>`;
+    }
+
+    async function initDataDragon() {
+      try {
+        const verRes = await fetch('https://ddragon.leagueoflegends.com/api/versions.json');
+        if (!verRes.ok) return;
+        const versions = await verRes.json();
+        if (!versions || !versions.length) return;
+        ddragonVersion = versions[0];
+
+        const champRes = await fetch(`https://ddragon.leagueoflegends.com/cdn/${ddragonVersion}/data/ko_KR/champion.json`);
+        if (!champRes.ok) return;
+        const champJson = await champRes.json();
+        const data = champJson.data || {};
+
+        Object.values(data).forEach(entry => {
+          if (entry && entry.name && entry.id) {
+            ddragonIdMap.set(entry.name.replace(/\s+/g, '').toLowerCase(), entry.id);
+          }
+        });
+
+        // Refresh UI once portraits are ready
+        renderList();
+        renderDetailOnly();
+        renderCompare();
+        renderRanking();
+      } catch (e) {
+        // Silent fallback to initial avatars if offline/blocked
+      }
+    }
 
     const CHOSUNG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
     function getChosung(str) {
@@ -1010,7 +1144,7 @@
     let memos = loadJson(LS_MEMO, {});
     let recents = loadJson(LS_RECENT, []);
     let currentFilter = 'all';
-    let selectedName = RAW_DATA[0].name;
+    let selectedName = '자헨';
     let rankSort = 'total';
 
     // Theme init
@@ -1082,6 +1216,7 @@
         return `
           <button class="champ-item ${isSel ? 'selected' : ''}" data-name="${c.name}">
             <div class="champ-item-left">
+              ${avatarHtml(c.name, 'sm')}
               <span class="champ-name">${isFav ? '★ ' : ''}${c.name}</span>
               ${tags}
             </div>
@@ -1104,7 +1239,7 @@
       }
       container.innerHTML = names.map(n => {
         const exists = champMap.has(n);
-        return `<button class="champ-badge ${cls} ${exists ? '' : 'unlisted'}" data-jump="${exists ? n : ''}">${n}</button>`;
+        return `<button class="champ-badge ${cls} ${exists ? '' : 'unlisted'}" data-jump="${exists ? n : ''}">${avatarHtml(n, 'xs')}<span>${n}</span></button>`;
       }).join('');
 
       container.querySelectorAll('[data-jump]').forEach(btn => {
@@ -1122,33 +1257,24 @@
       }
       bar.style.display = 'flex';
       bar.innerHTML = '<span class="recent-label">최근</span>' + recents.map(n =>
-        `<button class="recent-pill" data-recent="${n}">${n}</button>`
+        `<button class="recent-pill" data-recent="${n}">${avatarHtml(n, 'xs')}<span>${n}</span></button>`
       ).join('');
       bar.querySelectorAll('[data-recent]').forEach(b => {
         b.addEventListener('click', () => selectChamp(b.dataset.recent, true));
       });
     }
 
-    function selectChamp(name, openMobile = false) {
-      const c = champMap.get(name);
+    function renderDetailOnly() {
+      const c = champMap.get(selectedName);
       if (!c) return;
-      selectedName = name;
-
-      recents = [name, ...recents.filter(x => x !== name)].slice(0, 7);
-      localStorage.setItem(LS_RECENT, JSON.stringify(recents));
-
-      if (openMobile && window.innerWidth <= 820) {
-        workbenchEl.classList.add('mobile-detail-open');
-        document.getElementById('detailPane').scrollTop = 0;
-      }
-
-      renderList();
-      renderRecents();
-
+      const name = c.name;
       const goodHard = revHard.get(name) || [];
       const goodSoft = revSoft.get(name) || [];
 
-      document.getElementById('detailName').textContent = c.name;
+      renderRecents();
+
+      document.getElementById('detailAvatar').innerHTML = avatarHtml(name, 'lg');
+      document.getElementById('detailName').textContent = name;
       document.getElementById('mobileHeaderMeta').textContent = `영상 ${c.ts}`;
 
       const tagsHtml = [
@@ -1189,8 +1315,26 @@
       document.getElementById('excludedNotice').style.display = EXCLUDED_SET.has(name) ? 'block' : 'none';
 
       const memoArea = document.getElementById('memoArea');
-      memoArea.value = memos[name] || '';
+      if (document.activeElement !== memoArea) {
+        memoArea.value = memos[name] || '';
+      }
       document.getElementById('memoStatus').textContent = memos[name] ? '저장됨' : '기기 자동 저장';
+    }
+
+    function selectChamp(name, openMobile = false) {
+      if (!champMap.has(name)) return;
+      selectedName = name;
+
+      recents = [name, ...recents.filter(x => x !== name)].slice(0, 7);
+      localStorage.setItem(LS_RECENT, JSON.stringify(recents));
+
+      if (openMobile && window.innerWidth <= 820) {
+        workbenchEl.classList.add('mobile-detail-open');
+        document.getElementById('detailPane').scrollTop = 0;
+      }
+
+      renderList();
+      renderDetailOnly();
     }
 
     document.getElementById('mobileBackBtn').addEventListener('click', () => {
@@ -1201,7 +1345,8 @@
       if (favorites.has(selectedName)) favorites.delete(selectedName);
       else favorites.add(selectedName);
       localStorage.setItem(LS_FAV, JSON.stringify([...favorites]));
-      selectChamp(selectedName, false);
+      renderList();
+      renderDetailOnly();
     });
 
     document.getElementById('memoArea').addEventListener('input', (e) => {
@@ -1266,8 +1411,16 @@
       const verdictEl = document.getElementById('cmpVerdict');
       const detailsEl = document.getElementById('cmpDetails');
 
+      const vsHeader = `
+        <div class="verdict-vs">
+          <div class="verdict-champ">${avatarHtml(a.name, 'lg')}<span>${a.name}</span></div>
+          <span class="verdict-vs-txt">VS</span>
+          <div class="verdict-champ">${avatarHtml(b.name, 'lg')}<span>${b.name}</span></div>
+        </div>
+      `;
+
       if (a.name === b.name) {
-        verdictEl.innerHTML = `<div class="verdict-title">동일한 챔피언입니다</div><div class="verdict-sub">서로 다른 두 챔피언을 선택하세요.</div>`;
+        verdictEl.innerHTML = `${vsHeader}<div class="verdict-title">동일한 챔피언입니다</div><div class="verdict-sub">서로 다른 두 챔피언을 선택하세요.</div>`;
         detailsEl.innerHTML = '';
         return;
       }
@@ -1294,7 +1447,7 @@
         color = 'var(--good-soft)';
       }
 
-      verdictEl.innerHTML = `<div class="verdict-title" style="color:${color}">${title}</div><div class="verdict-sub">${sub}</div>`;
+      verdictEl.innerHTML = `${vsHeader}<div class="verdict-title" style="color:${color}">${title}</div><div class="verdict-sub">${sub}</div>`;
 
       const aAll = new Set([...a.hard, ...a.soft]);
       const common = [...b.hard, ...b.soft].filter(x => aAll.has(x));
@@ -1305,7 +1458,7 @@
           <span class="card-sub num">${common.length}개</span>
         </div>
         <div class="badge-list">
-          ${common.length ? common.map(x => `<span class="champ-badge soft">${x}</span>`).join('') : '<span class="empty-text">두 챔피언에게 공통으로 겹치는 카운터가 없습니다.</span>'}
+          ${common.length ? common.map(x => `<span class="champ-badge soft">${avatarHtml(x, 'xs')}<span>${x}</span></span>`).join('') : '<span class="empty-text">두 챔피언에게 공통으로 겹치는 카운터가 없습니다.</span>'}
         </div>
       `;
     }
@@ -1342,7 +1495,7 @@
         return `
           <tr data-rank-jump="${champMap.has(item.name) ? item.name : ''}">
             <td class="num" style="color:var(--text-3);font-weight:700;">${idx + 1}</td>
-            <td style="font-weight:700;">${item.name}</td>
+            <td><div class="rank-champ-cell">${avatarHtml(item.name, 'xs')}<span>${item.name}</span></div></td>
             <td class="num" style="color:var(--hard);font-weight:700;">${item.hardCount}</td>
             <td class="num" style="color:var(--soft);font-weight:700;">${item.softCount}</td>
             <td class="num" style="font-weight:800;">${item.total}</td>
@@ -1377,10 +1530,11 @@
       });
     });
 
-    // Initial render
+    // Initial render & async Riot portrait fetch
     selectChamp('자헨', false);
     renderCompare();
     renderRanking();
+    initDataDragon();
   </script>
 </body>
 </html>
